@@ -21,8 +21,9 @@ const pool = new Pool({
     port: 5432,
 })
 
-
-
+/* ==========================
+   GET - Menampilkan Semua Data
+========================== */
 app.get('/biodata', (req, res) => {
 
     pool.query('SELECT * FROM biodata ORDER BY id')
@@ -35,6 +36,35 @@ app.get('/biodata', (req, res) => {
                 message: "Gagal mengambil data"
             })
         })
+
+})
+
+
+app.get('/biodata/:id', (req, res) => {
+
+    const id = req.params.id
+
+    pool.query(
+        'SELECT * FROM biodata WHERE id = $1',
+        [id]
+    )
+    .then(result => {
+
+        if(result.rows.length == 0){
+            return res.status(404).json({
+                message: "Data tidak ditemukan"
+            })
+        }
+
+        res.json(result.rows[0])
+
+    })
+    .catch(err => {
+        console.error(err)
+        res.status(500).json({
+            message: "Terjadi kesalahan"
+        })
+    })
 
 })
 
