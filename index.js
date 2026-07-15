@@ -39,7 +39,9 @@ app.get('/biodata', (req, res) => {
 
 })
 
-
+/* ==========================
+   GET - Berdasarkan ID
+========================== */
 app.get('/biodata/:id', (req, res) => {
 
     const id = req.params.id
@@ -63,6 +65,30 @@ app.get('/biodata/:id', (req, res) => {
         console.error(err)
         res.status(500).json({
             message: "Terjadi kesalahan"
+        })
+    })
+
+})
+
+
+app.post('/biodata', (req, res) => {
+
+    const { nama, nim, kelas } = req.body
+
+    pool.query(
+        'INSERT INTO biodata (nama, nim, kelas) VALUES ($1, $2, $3) RETURNING *',
+        [nama, nim, kelas]
+    )
+    .then(result => {
+        res.status(201).json({
+            message: "Data berhasil ditambahkan",
+            data: result.rows[0]
+        })
+    })
+    .catch(err => {
+        console.error(err)
+        res.status(500).json({
+            message: "Gagal menambahkan data"
         })
     })
 
