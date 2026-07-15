@@ -70,7 +70,9 @@ app.get('/biodata/:id', (req, res) => {
 
 })
 
-
+/* ==========================
+   POST - Menambah Data
+========================== */
 app.post('/biodata', (req, res) => {
 
     const { nama, nim, kelas } = req.body
@@ -89,6 +91,39 @@ app.post('/biodata', (req, res) => {
         console.error(err)
         res.status(500).json({
             message: "Gagal menambahkan data"
+        })
+    })
+
+})
+
+
+app.put('/biodata/:id', (req, res) => {
+
+    const id = req.params.id
+    const { nama, nim, kelas } = req.body
+
+    pool.query(
+        'UPDATE biodata SET nama = $1, nim = $2, kelas = $3 WHERE id = $4 RETURNING *',
+        [nama, nim, kelas, id]
+    )
+    .then(result => {
+
+        if(result.rows.length == 0){
+            return res.status(404).json({
+                message: "Data tidak ditemukan"
+            })
+        }
+
+        res.json({
+            message: "Data berhasil diupdate",
+            data: result.rows[0]
+        })
+
+    })
+    .catch(err => {
+        console.error(err)
+        res.status(500).json({
+            message: "Gagal mengupdate data"
         })
     })
 
