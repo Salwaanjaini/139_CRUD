@@ -96,7 +96,9 @@ app.post('/biodata', (req, res) => {
 
 })
 
-
+/* ==========================
+   PUT - Mengubah Data
+========================== */
 app.put('/biodata/:id', (req, res) => {
 
     const id = req.params.id
@@ -129,3 +131,38 @@ app.put('/biodata/:id', (req, res) => {
 
 })
 
+
+app.delete('/biodata/:id', (req, res) => {
+
+    const id = req.params.id
+
+    pool.query(
+        'DELETE FROM biodata WHERE id = $1 RETURNING *',
+        [id]
+    )
+    .then(result => {
+
+        if(result.rows.length == 0){
+            return res.status(404).json({
+                message: "Data tidak ditemukan"
+            })
+        }
+
+        res.json({
+            message: "Data berhasil dihapus",
+            data: result.rows[0]
+        })
+
+    })
+    .catch(err => {
+        console.error(err)
+        res.status(500).json({
+            message: "Gagal menghapus data"
+        })
+    })
+
+})
+
+app.listen(port, () => {
+    console.log(`App running on port ${port}.`)
+})
